@@ -1,10 +1,22 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, lazy, Suspense } from 'react';
 import Sidebar from './components/Sidebar';
 import Dashboard from './pages/Dashboard';
 import UploadPage from './pages/Upload';
-import DatasetDetail from './pages/DatasetDetail';
 import { useDatasets } from './lib/hooks';
 import type { Page } from './lib/types';
+
+const DatasetDetail = lazy(() => import('./pages/DatasetDetail'));
+
+function LoadingScreen() {
+  return (
+    <div className="flex-1 flex items-center justify-center">
+      <div className="text-center">
+        <div className="w-8 h-8 border-2 border-primary-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+        <p className="text-sm text-surface-600">Loading analysis...</p>
+      </div>
+    </div>
+  );
+}
 
 interface NavigationState {
   page: Page;
@@ -28,7 +40,9 @@ export default function App() {
         return <UploadPage onNavigate={navigate} />;
       case 'dataset':
         return nav.datasetId ? (
-          <DatasetDetail datasetId={nav.datasetId} onNavigate={navigate} />
+          <Suspense fallback={<LoadingScreen />}>
+            <DatasetDetail datasetId={nav.datasetId} onNavigate={navigate} />
+          </Suspense>
         ) : (
           <Dashboard onNavigate={navigate} />
         );
